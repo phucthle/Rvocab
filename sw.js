@@ -1,64 +1,60 @@
-const CACHE_NAME = "my-app-cache-v1";
-
-const urlsToCache = [
-  "/",
-  "index.html",
-  "manifest.json",
-  "icon-192.png",
-  "vocab.js"
+const CACHE_NAME = 'rvocab-pwa-v1';
+const ASSETS = [
+    './',
+    './index.html',
+    './vocab.js',
+    './pwa-updater.js',
+    './manifest.webmanifest',
+    './apple-touch-icon.png',
+    './icon-192.png',
+    './icon-512.png'
 ];
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log("Caching files...");
-        return cache.addAll(urlsToCache);
-      })
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.map(key => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
+self.addEventListener('install', function (event) {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then(function (cache) {
+            return cache.addAll(ASSETS);
         })
-      )
-    )
-  );
-  self.clients.claim();
+    );
 });
 
-// [EDIT] Nâng cấp phần fetch để tự động lưu những gì chưa có trong cache
-self.addEventListener("fetch", event => {
-  event.respondWith(
-    caches.match(event.request).then(response => {
-      // 1. Nếu có file trong cache (do đã khai báo ở trên), lấy ra dùng ngay
-      if (response) {
-        return response;
-      }
+self.addEventListener('activate', function (event) {
+    event.waitUntil(
+        caches.keys().then(function (keys) {
+            return Promise.all(
+                keys.map(function (key) {
+                    if (key !== CACHE_NAME) {
+                        return caches.delete(key);
+                    }
+                })
+            );
+        }).then(function () {
+            return self.clients.claim();
+        })
+    );
+});
 
-      // 2. Nếu chưa có, tải từ mạng về
-      return fetch(event.request).then(networkResponse => {
-        // Kiểm tra xem phản hồi có hợp lệ không
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-          return networkResponse;
-        }
+self.addEventListener('fetch', function (event) {
+    if (event.request.method !== 'GET') return;
+    const url = new URL(event.request.url);
+    if (url.origin !== self.location.origin) return;
 
-        // 3. [MỚI] Tải được file nào từ mạng thì copy và nhét ngay vào Cache
-        // Để lần sau mất mạng vẫn có cái dùng
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(event.request, responseToCache);
-        });
+    event.respondWith(
+        caches.match(event.request).then(function (cached) {
+            if (cached) return cached;
+            return fetch(event.request).catch(function () {
+                if (event.request.mode === 'navigate') {
+                    return caches.match(event.request, { ignoreSearch: true }).then(function (navMatch) {
+                        return navMatch || caches.match('./index.html');
+                    });
+                }
+            });
+        })
+    );
+});
 
-        return networkResponse;
-      });
-    })
-  );
+self.addEventListener('message', function (event) {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
 });

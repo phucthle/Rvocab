@@ -2,14 +2,15 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="theme-color" content="#000000" />
-
-	<link rel="manifest" href="manifest.json">
-
-	<link rel="apple-touch-icon" href="icon-192.png">
-	<meta name="apple-mobile-web-app-capable" content="yes">
-	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Rvocab">
+    <meta name="theme-color" content="#f9f9f9">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <title>Practice Test For The Final Exam</title>
     
     <!-- [EDIT] Load dữ liệu từ file vocab.js -->
@@ -514,17 +515,6 @@
                     </td></tr>`;
                 }
             }
-
-            // Service Worker (Giữ nguyên)
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('sw.js')
-                .then(function(registration) {
-                    console.log('Service Worker registered');
-                })
-                .catch(function(error) {
-                    console.log('Service Worker failed:', error);
-                });
-            }
         };
 
         // --- CORE FUNCTIONS (GIỮ NGUYÊN) ---
@@ -987,5 +977,6 @@
         }
 
     </script>
+    <script src="./pwa-updater.js"></script>
 </body>
 </html>
