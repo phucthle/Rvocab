@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rvocab-pwa-v1';
+const CACHE_NAME = 'rvocab-pwa-v2';
 const ASSETS = [
     './',
     './index.html',
